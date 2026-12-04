@@ -8,7 +8,7 @@
     <!-- Project Coordinates -->
     <groupId>com.taskmanager</groupId>
     <artifactId>task-manager</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <packaging>war</packaging>
 
     <name>Task Management Application</name>
