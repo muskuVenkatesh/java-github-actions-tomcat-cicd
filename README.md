@@ -275,13 +275,14 @@ Go to **GitHub Repository &rarr; Settings &rarr; Secrets and variables &rarr; Ac
    - Deploys to `/task-manager` via Tomcat Manager REST API (`/manager/text/deploy?path=/task-manager&update=true`).
    - Polls `/task-manager/health` until `HealthServlet` returns `status=UP`.
 
-![GitHub Actions CD Deployment to Tomcat](docs/images/06-github-actions-cd-deploy.jpg)
+![GitHub Actions CD Deployment to Tomcat](docs/images/07-github-actions-cd-deploy.jpg)
+![GitHub Actions CI Deployment](docs/images/06-github-actions-ci-success.jpg)
 
 ### Live Application Endpoints
 - **Task Manager Web UI:** `http://<EC2_IP>:8080/task-manager/`
 - **Health Check Endpoint:** `http://<EC2_IP>:8080/task-manager/health`
 
-![Live Task Management System on Tomcat 11](docs/images/07-live-task-manager-ui.jpg)
+![Live Task Management System on Tomcat 11](docs/images/08-live-task-manager-ui.jpg)
 
 ---
 
