@@ -1,0 +1,71 @@
+name: Java CD - Deploy to Tomcat
+
+on:
+  workflow_run:
+    workflows: ["Java CI - SonarQube - Nexus"]
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Pull WAR from Nexus & Deploy to Tomcat
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+
+    steps:
+      # 1. Download the WAR artifact from Nexus
+      - name: Download WAR from Nexus
+        env:
+          NEXUS_URL: ${{ secrets.NEXUS_URL }}
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+        run: |
+          curl -f -sS -u "${NEXUS_USERNAME}:${NEXUS_PASSWORD}" \
+            -o task-manager.war \
+            "${NEXUS_URL}/repository/maven-releases/com/taskmanager/task-manager/1.0.0/task-manager-1.0.0.war"
+
+          ls -lh task-manager.war
+
+      # 2. Deploy the WAR file to Apache Tomcat via Manager API
+      - name: Deploy WAR to Tomcat
+        env:
+          TOMCAT_HOST: ${{ secrets.TOMCAT_HOST }}
+          TOMCAT_PORT: ${{ secrets.TOMCAT_PORT || '8080' }}
+          TOMCAT_USER: ${{ secrets.TOMCAT_USER }}
+          TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
+        run: |
+          HTTP_STATUS=$(curl -sS -o deploy_response.txt -w "%{http_code}" \
+            -u "${TOMCAT_USER}:${TOMCAT_PASSWORD}" \
+            -T task-manager.war \
+            "http://${TOMCAT_HOST}:${TOMCAT_PORT}/manager/text/deploy?path=/task-manager&update=true")
+
+          cat deploy_response.txt
+
+          if [ "$HTTP_STATUS" -ne 200 ] || ! grep -q "OK - Deployed application at context path" deploy_response.txt; then
+            echo "::error::Tomcat deployment failed (HTTP $HTTP_STATUS)"
+            exit 1
+          fi
+
+      # 3. Verify the deployed application health endpoint
+      - name: Health Check
+        env:
+          TOMCAT_HOST: ${{ secrets.TOMCAT_HOST }}
+          TOMCAT_PORT: ${{ secrets.TOMCAT_PORT || '8080' }}
+        run: |
+          HEALTH_URL="http://${TOMCAT_HOST}:${TOMCAT_PORT}/task-manager/health"
+
+          for i in {1..6}; do
+            echo "Attempt $i: checking ${HEALTH_URL}"
+            if curl -f -s "${HEALTH_URL}" | grep -q "status=UP"; then
+              echo "Deployment verified! App is UP at http://${TOMCAT_HOST}:${TOMCAT_PORT}/task-manager/"
+              exit 0
+            fi
+            sleep 5
+          done
+
+          echo "::error::Health check failed at ${HEALTH_URL}"
+          exit 1
