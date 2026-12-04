@@ -26,7 +26,8 @@ jobs:
         run: |
           curl -f -sS -u "${NEXUS_USERNAME}:${NEXUS_PASSWORD}" \
             -o task-manager.war \
-            "${NEXUS_URL}/repository/maven-releases/com/taskmanager/task-manager/1.0.0/task-manager-1.0.0.war"
+            "${NEXUS_URL}/repository/maven-releases/com/taskmanager/task-manager/1.0.1/task-manager-1.0.1.war"
+
 
           ls -lh task-manager.war
 
