@@ -26,7 +26,7 @@ jobs:
         run: |
           curl -f -sS -u "${NEXUS_USERNAME}:${NEXUS_PASSWORD}" \
             -o task-manager.war \
-            "${NEXUS_URL}/repository/maven-releases/com/taskmanager/task-manager/1.0.2/task-manager-1.0.2.war"
+            "${NEXUS_URL}/repository/maven-releases/com/taskmanager/task-manager/1.0.3/task-manager-1.0.3.war"
 
 
           ls -lh task-manager.war
@@ -42,7 +42,7 @@ jobs:
           HTTP_STATUS=$(curl -sS -o deploy_response.txt -w "%{http_code}" \
             -u "${TOMCAT_USER}:${TOMCAT_PASSWORD}" \
             -T task-manager.war \
-            "http://${TOMCAT_HOST}:${TOMCAT_PORT}/manager/text/deploy?path=/task-manager&update=true")
+            "${TOMCAT_HOST}:${TOMCAT_PORT}/manager/text/deploy?path=/task-manager&update=true")
 
           cat deploy_response.txt
 
